@@ -1,0 +1,10 @@
+node_modules/
+.npm-cache/
+dist/
+.vercel/
+.env*
+!.env.example
+artifacts/
+assets/images/
+RELATORIO-REDESIGN.md
+*.log
