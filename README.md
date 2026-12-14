@@ -36,6 +36,7 @@ npm run check
 npm run build
 npm run test:ui
 npm run test:projects
+npm run test:mobile
 npm run test:scramble
 ```
 

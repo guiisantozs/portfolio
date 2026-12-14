@@ -264,8 +264,10 @@ export function About() {
               <br className="desktop-break" /> Santos?
             </span>
           </h2>
-          <ScrollWordReveal text="Estudo Sistemas de Informação em Vitória da Conquista e desenvolvo aplicações web. Nos meus projetos, exploro como usar automação e IA em tarefas do dia a dia, como revisar uma oferta ou marcar uma consulta." />
-          <ScrollWordReveal text="Estou em constante evolução, aprofundando meus conhecimentos técnicos e buscando transformar ideias em soluções práticas." />
+          <ScrollWordReveal paragraphs={[
+            "Estudo Sistemas de Informação em Vitória da Conquista e desenvolvo aplicações web. Nos meus projetos, exploro como usar automação e IA em tarefas do dia a dia, como revisar uma oferta ou marcar uma consulta.",
+            "Estou em constante evolução, aprofundando meus conhecimentos técnicos e buscando transformar ideias em soluções práticas.",
+          ]} />
           <p className="professional-profile">
             Meu perfil profissional é{" "}
             <a

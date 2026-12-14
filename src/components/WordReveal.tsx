@@ -8,7 +8,7 @@ import {
   useTransform,
   type MotionValue,
 } from "motion/react";
-import { Fragment, useEffect, useRef } from "react";
+import { Fragment, useEffect, useRef, useSyncExternalStore } from "react";
 
 const START_OPACITY = 0.15;
 
@@ -64,12 +64,22 @@ function Words({ text, progress }: { text: string; progress: MotionValue<number>
   );
 }
 
-export function ScrollWordReveal({ text }: { text: string }) {
-  const paragraphRef = useRef<HTMLParagraphElement>(null);
-  const reducedMotion = useReducedMotion();
+const mobile = window.matchMedia("(max-width: 760px)");
+function subscribeMobile(update: () => void) {
+  mobile.addEventListener("change", update);
+  return () => mobile.removeEventListener("change", update);
+}
+
+export function ScrollWordReveal({ paragraphs }: { paragraphs: string[] }) {
+  const compact = useSyncExternalStore(subscribeMobile, () => mobile.matches);
+  if (compact) return <RevealGroup paragraphs={paragraphs} />;
+  return paragraphs.map((text) => <RevealGroup key={text} paragraphs={[text]} />);
+}
+
+function RevealGroup({ paragraphs }: { paragraphs: string[] }) {
+  const group = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
-    target: paragraphRef,
-    // Complete the reveal while the paragraph is still comfortably in view.
+    target: group,
     offset: ["start 0.92", "end 0.68"],
   });
   const progress = useSpring(scrollYProgress, {
@@ -79,13 +89,31 @@ export function ScrollWordReveal({ text }: { text: string }) {
     restDelta: 0.001,
     restSpeed: 0.001,
   });
+  // On mobile the paragraphs share a single spring, even during fast swipes.
+  const lengths = paragraphs.map((text) => text.trim().split(/\s+/).length);
+  const total = lengths.reduce((sum, n) => sum + n, 0);
+  let offset = 0;
+  return <div ref={group} className="about-bio">
+    {paragraphs.map((text, i) => {
+      const start = offset / total;
+      offset += lengths[i];
+      return <Paragraph key={text} text={text} timeline={progress} start={start} end={offset / total} />;
+    })}
+  </div>;
+}
+
+function Paragraph({ text, timeline, start, end }: {
+  text: string;
+  timeline: MotionValue<number>;
+  start: number;
+  end: number;
+}) {
+  const reducedMotion = useReducedMotion();
+  const progress = useTransform(timeline, [start, end], [0, 1]);
   const y = useTransform(progress, [0, 1], [12, 0]);
 
   return (
-    <p
-      ref={paragraphRef}
-      className="word-reveal word-reveal-scroll"
-    >
+    <p className="word-reveal word-reveal-scroll">
       <motion.span className="word-reveal-body" style={{ display: "block", ...(reducedMotion ? {} : { y }) }}>
         <Words text={text} progress={progress} />
       </motion.span>

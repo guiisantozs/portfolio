@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ArrowRight, ArrowUpRight, Github } from "lucide-react";
 import { Action, ProjectImage, SectionTitle } from "../components/Editorial";
 import { AboutAccordion, AboutAccordionItem } from "../components/AboutAccordion";
+import { CarouselControls } from "../components/CarouselControls";
 import { OpenWordReveal } from "../components/WordReveal";
 import { currentlyBuilding, certificates, disciplines, formatDate, publications, repositories, stack, githubActivity } from "../data/editorial";
 import { profile, projects } from "../data/portfolio";
@@ -91,19 +92,23 @@ export function Building() {
 }
 
 export function PublicationList({ items }: { items: typeof publications }) {
-  return <ul className="publication-grid">
-    {items.map(({ title, category, description, cover, date, postUrl }) => <li key={title}>
-      <article>
-        <img src={cover} alt={`Capa original de ${title}`} width={720} height={900} loading="lazy" decoding="async" />
-        <div className="publication-meta"><span>{category}</span>{date && <time dateTime={date}>{formatDate(date)}</time>}</div>
-        <h3>{title}</h3>
-        <p>{description}</p>
-        <a className="text-link" href={postUrl || profile.instagram} target="_blank" rel="noopener noreferrer">
-          {postUrl ? "Ver publicação" : "Ver perfil no Instagram"}<ArrowUpRight size={15} aria-hidden="true" />
-        </a>
-      </article>
-    </li>)}
-  </ul>;
+  const grid = useRef<HTMLUListElement>(null);
+  return <>
+    <ul ref={grid} className={items.length > 1 ? "publication-grid mobile-carousel" : "publication-grid"}>
+      {items.map(({ title, category, description, cover, date, postUrl }) => <li key={title}>
+        <article>
+          <img src={cover} alt={`Capa original de ${title}`} width={720} height={900} loading="lazy" decoding="async" />
+          <div className="publication-meta"><span>{category}</span>{date && <time dateTime={date}>{formatDate(date)}</time>}</div>
+          <h3>{title}</h3>
+          <p>{description}</p>
+          <a className="text-link" href={postUrl || profile.instagram} target="_blank" rel="noopener noreferrer">
+            {postUrl ? "Ver publicação" : "Ver perfil no Instagram"}<ArrowUpRight size={15} aria-hidden="true" />
+          </a>
+        </article>
+      </li>)}
+    </ul>
+    <CarouselControls track={grid} count={items.length} label="Navegar pelas publicações" />
+  </>;
 }
 
 export function ContentPreview() {

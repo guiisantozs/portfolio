@@ -9,6 +9,7 @@
     "preview": "vite preview --host 127.0.0.1 --configLoader runner",
     "check": "tsc --noEmit",
     "test:ui": "node scripts/ui-check.mjs",
+    "test:mobile": "node scripts/mobile-check.mjs",
     "test:scramble": "node scripts/scramble-check.mjs",
     "test:projects": "node scripts/projects-check.mjs",
     "images:projects": "node scripts/optimize-projects.mjs",

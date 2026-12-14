@@ -317,20 +317,12 @@
   }
 }
 @media (max-width: 760px) {
-  .project-grid {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: none;
-    grid-auto-rows: 360px;
-    gap: 19px;
-  }
   .project-card-slot {
-    grid-column: 1;
+    height: clamp(320px, 94vw, 390px);
   }
-  .project-card-slot:first-child {
-    height: 390px;
-  }
-  .project-grid {
-    grid-template-rows: 390px;
+  .project-card-slot:not(.is-expanded) .project-card-bottom {
+    flex-wrap: wrap;
+    gap: 10px;
   }
   .project-card {
     border-radius: 19px;

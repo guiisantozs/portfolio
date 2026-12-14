@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { featuredProjects, type Project } from "../data/portfolio";
+import { CarouselControls } from "./CarouselControls";
 import ProjectCard from "./ProjectCard";
 
 export default function ProjectGrid({
@@ -34,25 +35,28 @@ export default function ProjectGrid({
     return () => observer.disconnect();
   }, []);
   return (
-    <div
-      ref={grid}
-      onFocusCapture={() => setEntered(true)}
-      onAnimationEnd={(event) => {
-        if (event.animationName === "project-card-enter" && event.target instanceof HTMLElement)
-          event.target.classList.add("has-settled");
-      }}
-      className={`project-grid ${entered ? "has-entered" : "is-pending"}`}
-    >
-      {featuredProjects.map((project, index) => (
-        <ProjectCard
-          key={project.id}
-          project={project}
-          index={index}
-          onDetails={onDetails}
-          expanded={expandedId === project.id}
-          onClose={onClose}
-        />
-      ))}
-    </div>
+    <>
+      <div
+        ref={grid}
+        onFocusCapture={() => setEntered(true)}
+        onAnimationEnd={(event) => {
+          if (event.animationName === "project-card-enter" && event.target instanceof HTMLElement)
+            event.target.classList.add("has-settled");
+        }}
+        className={`project-grid mobile-carousel ${entered ? "has-entered" : "is-pending"}`}
+      >
+        {featuredProjects.map((project, index) => (
+          <ProjectCard
+            key={project.id}
+            project={project}
+            index={index}
+            onDetails={onDetails}
+            expanded={expandedId === project.id}
+            onClose={onClose}
+          />
+        ))}
+      </div>
+      <CarouselControls track={grid} count={featuredProjects.length} label="Navegar pelos projetos" />
+    </>
   );
 }

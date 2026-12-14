@@ -29,7 +29,11 @@ try {
     const initialInertCount = await page.locator("[inert]").count();
     await page
       .locator(".project-card-image img")
-      .evaluateAll((images) => Promise.all(images.map((img) => img.decode())));
+      .evaluateAll((images) => Promise.all(images.map((img) => {
+        // Cards outside the horizontal viewport may still be waiting for a swipe.
+        img.loading = "eager";
+        return img.decode();
+      })));
     assert.deepEqual(await page.locator(".project-grid .project-card h3").allTextContents(), featuredNames);
     assert.equal(await page.locator(".project-toggle").count(), 0);
     assert.ok(
@@ -40,9 +44,9 @@ try {
     const cards = await page.locator(".project-card-slot").all();
     const boxes = await Promise.all(cards.map((card) => card.boundingBox()));
     if (width <= 760) {
-      assert.ok(boxes.every((box) => Math.abs(box.x - boxes[0].x) < 1));
+      assert.ok(boxes.every((box) => Math.abs(box.y - boxes[0].y) < 1));
       for (let i = 1; i < boxes.length; i++)
-        assert.ok(boxes[i].y >= boxes[i - 1].y + boxes[i - 1].height);
+        assert.ok(boxes[i].x >= boxes[i - 1].x + boxes[i - 1].width);
     } else {
       assert.ok(Math.abs(boxes[0].y - boxes[1].y) < 1);
       if (width > 900)
